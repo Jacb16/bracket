@@ -33,6 +33,13 @@ You can do the same but replace the user and database name with:
 The database URL can be specified per environment in the `.env` files (see
 [config](/docs/running-bracket/configuration.mdx)).
 
+### Local development with VS Code on Windows
+
+The **Bracket: Lokal starten** task starts PostgreSQL with Docker Compose and runs the backend
+and frontend locally. It requires Docker, `pnpm`, frontend dependencies, and a backend environment
+at `.venv\Scripts\python.exe`. The PostgreSQL port is exposed only on `127.0.0.1:5432` for this
+task; that port must be available.
+
 ## Running the frontend and backend
 
 To run Bracket (frontend and backend) locally without Docker, one needs `pnpm` and `uv`.

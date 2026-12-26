@@ -50,6 +50,7 @@ export default function UpcomingMatchesTable({
       const match_to_schedule = {
         stage_item_input1_winner_from_match_id: null,
         stage_item_input2_winner_from_match_id: null,
+        referee_team_id: null,
         stage_item_input1_id: upcoming_match.stage_item_input1.id,
         stage_item_input2_id: upcoming_match.stage_item_input2.id,
         round_id: draftRound.id,

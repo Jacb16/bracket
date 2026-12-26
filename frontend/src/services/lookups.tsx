@@ -92,26 +92,46 @@ export function getMatchLookup(swrStagesResponse: SWRResponse) {
   return Object.fromEntries(result);
 }
 
+function hueToHex(hue: number) {
+  const saturation = 0.7;
+  const lightness = 0.42;
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const segment = hue / 60;
+  const secondary = chroma * (1 - Math.abs((segment % 2) - 1));
+  const offset = lightness - chroma / 2;
+  const [red, green, blue] =
+    segment < 1
+      ? [chroma, secondary, 0]
+      : segment < 2
+        ? [secondary, chroma, 0]
+        : segment < 3
+          ? [0, chroma, secondary]
+          : segment < 4
+            ? [0, secondary, chroma]
+            : segment < 5
+              ? [secondary, 0, chroma]
+              : [chroma, 0, secondary];
+  return `#${[red, green, blue]
+    .map((channel) =>
+      Math.round((channel + offset) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
 export function stringToColour(input: string) {
-  let hash = 0;
-  for (let i = 0; i < input.length; i += 1) {
-    // eslint-disable-next-line no-bitwise
-    hash = input.charCodeAt(i) + ((hash << 5) - hash);
+  const numericId = Number(input);
+  if (Number.isSafeInteger(numericId)) {
+    return hueToHex((Math.abs(numericId) * 137.508) % 360);
   }
-  const colors = [
-    'pink',
-    'violet',
-    'green',
-    'blue',
-    'red',
-    'grape',
-    'indigo',
-    'cyan',
-    'orange',
-    'yellow',
-    'teal',
-  ];
-  return colors[Math.abs(hash) % colors.length];
+
+  let hash = 0;
+  for (const character of input) {
+    // eslint-disable-next-line no-bitwise
+    hash = (hash << 5) - hash + character.charCodeAt(0);
+  }
+  return hueToHex((Math.abs(hash) * 137.508) % 360);
 }
 
 export function getMatchLookupByCourt(swrStagesResponse: SWRResponse) {

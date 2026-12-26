@@ -16,10 +16,15 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { MatchScore } from '@components/match_score';
 import MatchModal from '@components/modals/match_modal';
 import { NoContent } from '@components/no_content/empty_table_info';
 import { Time, formatTime } from '@components/utils/datetime';
-import { formatMatchInput1, formatMatchInput2 } from '@components/utils/match';
+import {
+  formatMatchInput1,
+  formatMatchInput2,
+  formatMatchScoreForTeam,
+} from '@components/utils/match';
 import { Translator } from '@components/utils/types';
 import { getTournamentIdFromRouter, responseIsValid } from '@components/utils/util';
 import { MatchWithDetails } from '@openapi';
@@ -97,48 +102,60 @@ function ScheduleRow({
           </Grid>
         </Card.Section>
         <Stack pt="sm">
-          <Grid>
-            <Grid.Col span="auto" pb="0rem">
-              <Text fw={500}>
-                {formatMatchInput1(t, stageItemsLookup, matchesLookup, data.match)}
-              </Text>
-            </Grid.Col>
-            <Grid.Col span="content" pb="0rem">
-              <div
-                style={{
-                  backgroundColor: team1_color,
-                  borderRadius: '0.5rem',
-                  paddingLeft: '1rem',
-                  paddingRight: '1rem',
-                  color: 'white',
-                  fontWeight: 800,
-                }}
-              >
-                {data.match.stage_item_input1_score}
-              </div>
-            </Grid.Col>
-          </Grid>
-          <Grid mb="0rem">
-            <Grid.Col span="auto" pb="0rem">
-              <Text fw={500}>
-                {formatMatchInput2(t, stageItemsLookup, matchesLookup, data.match)}
-              </Text>
-            </Grid.Col>
-            <Grid.Col span="content" pb="0rem">
-              <div
-                style={{
-                  backgroundColor: team2_color,
-                  borderRadius: '0.5rem',
-                  paddingLeft: '1rem',
-                  paddingRight: '1rem',
-                  color: 'white',
-                  fontWeight: 800,
-                }}
-              >
-                {data.match.stage_item_input2_score}
-              </div>
-            </Grid.Col>
-          </Grid>
+          <MatchScore
+            match={data.match}
+            team1Name={formatMatchInput1(t, stageItemsLookup, matchesLookup, data.match)}
+            team2Name={formatMatchInput2(t, stageItemsLookup, matchesLookup, data.match)}
+            fallback={
+              <>
+                <Grid>
+                  <Grid.Col span="auto" pb="0rem">
+                    <Text fw={500}>
+                      {formatMatchInput1(t, stageItemsLookup, matchesLookup, data.match)}
+                    </Text>
+                  </Grid.Col>
+                  <Grid.Col span="content" pb="0rem">
+                    <div
+                      style={{
+                        backgroundColor: team1_color,
+                        borderRadius: '0.5rem',
+                        paddingLeft: '1rem',
+                        paddingRight: '1rem',
+                        color: 'white',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {formatMatchScoreForTeam(data.match, 0)}
+                    </div>
+                  </Grid.Col>
+                </Grid>
+                <Grid mb="0rem">
+                  <Grid.Col span="auto" pb="0rem">
+                    <Text fw={500}>
+                      {formatMatchInput2(t, stageItemsLookup, matchesLookup, data.match)}
+                    </Text>
+                  </Grid.Col>
+                  <Grid.Col span="content" pb="0rem">
+                    <div
+                      style={{
+                        backgroundColor: team2_color,
+                        borderRadius: '0.5rem',
+                        paddingLeft: '1rem',
+                        paddingRight: '1rem',
+                        color: 'white',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {formatMatchScoreForTeam(data.match, 1)}
+                    </div>
+                  </Grid.Col>
+                </Grid>
+              </>
+            }
+          />
+          <Text size="sm" c="dimmed" pt="xs">
+            {t('referee_label')}: {data.match.referee_team?.name ?? t('referee_unassigned')}
+          </Text>
         </Stack>
       </Card>
     </UnstyledButton>

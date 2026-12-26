@@ -7,7 +7,12 @@ import { SWRResponse } from 'swr';
 import MatchModal from '@components/modals/match_modal';
 import { assert_not_none } from '@components/utils/assert';
 import { Time } from '@components/utils/datetime';
-import { formatMatchInput1, formatMatchInput2, isMatchHappening } from '@components/utils/match';
+import {
+  formatMatchInput1,
+  formatMatchInput2,
+  formatMatchScoreForTeam,
+  isMatchHappening,
+} from '@components/utils/match';
 import { TournamentMinimal } from '@components/utils/tournament';
 import { MatchWithDetails, RoundWithMatches, StagesWithStageItemsResponse } from '@openapi';
 import { getMatchLookup, getStageItemLookup } from '@services/lookups';
@@ -78,16 +83,21 @@ export default function Match({
       <div className={classes.top} style={team1_style}>
         <Grid grow>
           <Grid.Col span={10}>{team1_label}</Grid.Col>
-          <Grid.Col span={2}>{match.stage_item_input1_score}</Grid.Col>
+          <Grid.Col span={2}>{formatMatchScoreForTeam(match, 0)}</Grid.Col>
         </Grid>
       </div>
       <div className={classes.divider} />
       <div className={classes.bottom} style={team2_style}>
         <Grid grow>
           <Grid.Col span={10}>{team2_label}</Grid.Col>
-          <Grid.Col span={2}>{match.stage_item_input2_score}</Grid.Col>
+          <Grid.Col span={2}>{formatMatchScoreForTeam(match, 1)}</Grid.Col>
         </Grid>
       </div>
+      {match.referee_team == null ? null : (
+        <div style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}>
+          {t('referee_label')}: {match.referee_team.name}
+        </div>
+      )}
     </>
   );
 
@@ -101,6 +111,7 @@ export default function Match({
         {bracket}
       </UnstyledButton>
       <MatchModal
+        key={match.id}
         swrStagesResponse={assert_not_none(swrStagesResponse)}
         swrUpcomingMatchesResponse={swrUpcomingMatchesResponse}
         tournamentData={tournamentData}

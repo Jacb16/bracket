@@ -91,9 +91,15 @@ async def reorder_matches_for_court(
             match=match_pos.match,
             tournament=tournament,
         )
-        last_start_time = last_start_time + timedelta(
-            minutes=match_pos.match.duration_minutes + match_pos.match.margin_minutes
+        duration_minutes = tournament.get_match_duration_minutes(
+            match_pos.match.custom_duration_minutes
         )
+        margin_minutes = (
+            match_pos.match.margin_minutes
+            if match_pos.match.custom_margin_minutes is None
+            else match_pos.match.custom_margin_minutes
+        )
+        last_start_time += timedelta(minutes=duration_minutes + margin_minutes)
 
 
 async def handle_match_reschedule(

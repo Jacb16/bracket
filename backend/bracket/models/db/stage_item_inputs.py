@@ -17,10 +17,13 @@ class StageItemInputBase(BaseModelORM):
 
 
 class StageItemInputGeneric(BaseModel):
+    ranking_position: int = Field(default=0, ge=0)
     points: Decimal = Decimal("0.0")
     wins: int = 0
     draws: int = 0
     losses: int = 0
+    balls_for: int = 0
+    balls_against: int = 0
 
     @property
     def elo(self) -> Decimal:

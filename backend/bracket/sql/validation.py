@@ -8,12 +8,14 @@ from starlette import status
 from bracket.models.db.util import StageWithStageItems
 from bracket.sql.courts import get_all_courts_in_tournament
 from bracket.sql.players import get_all_players_in_tournament, get_player_by_id
+from bracket.sql.rankings import get_all_rankings_in_tournament
 from bracket.sql.stages import get_full_tournament_details
 from bracket.sql.teams import get_team_by_id
 from bracket.utils.id_types import (
     CourtId,
     MatchId,
     PlayerId,
+    RankingId,
     RoundId,
     StageId,
     StageItemId,
@@ -99,6 +101,15 @@ async def check_court_belongs_to_tournament(
     return any(court_id == court.id for court in await get_all_courts_in_tournament(tournament_id))
 
 
+async def check_ranking_belongs_to_tournament(
+    ranking_id: RankingId, _: list[StageWithStageItems], tournament_id: TournamentId
+) -> bool:
+    return any(
+        ranking.id == ranking_id
+        for ranking in await get_all_rankings_in_tournament(tournament_id)
+    )
+
+
 def raise_exception(field_type: Any, field_value: Any) -> NoReturn:
     field_name = field_type.__name__ if field_type is not None else "Unknown type"
     msg = f"Could not find {field_name.replace('Id', '')}(s) with ID {field_value}"
@@ -124,6 +135,7 @@ async def check_foreign_keys_belong_to_tournament(
         PlayerId: check_player_belongs_to_tournament,
         MatchId: check_match_belongs_to_tournament,
         CourtId: check_court_belongs_to_tournament,
+        RankingId: check_ranking_belongs_to_tournament,
     }
 
     for field_key, field_info in type(some_body).model_fields.items():

@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Badge,
+  Button,
   Card,
   CheckIcon,
   Combobox,
@@ -16,13 +17,14 @@ import {
 import { useColorScheme } from '@mantine/hooks';
 import { AiFillWarning } from '@react-icons/all-files/ai/AiFillWarning';
 import { BiCheck } from '@react-icons/all-files/bi/BiCheck';
-import { IconDots, IconPencil, IconTrash } from '@tabler/icons-react';
-import { useState } from 'react';
+import { IconDots, IconPencil, IconPrinter, IconTrash } from '@tabler/icons-react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BiSolidWrench } from 'react-icons/bi';
 import { SWRResponse } from 'swr';
 
 import CreateStageButton from '@components/buttons/create_stage';
+import { MatchReportPrint } from '@components/match_report_print';
 import { CreateStageItemModal } from '@components/modals/create_stage_item';
 import { UpdateStageModal } from '@components/modals/update_stage';
 import { UpdateStageItemModal } from '@components/modals/update_stage_item';
@@ -373,8 +375,15 @@ function StageColumn({
 }) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const teamsMap = getTeamsLookup(tournament != null ? tournament.id : -1);
   const stageItemsLookup = getStageItemLookup(swrStagesResponse);
+  const matchCount = stage.stage_items.reduce(
+    (count, stageItem) =>
+      count + stageItem.rounds.reduce((roundCount, round) => roundCount + round.matches.length, 0),
+    0,
+  );
+  const closePrint = useCallback(() => setPrintOpen(false), []);
 
   if (teamsMap == null) {
     return null;
@@ -421,36 +430,56 @@ function StageColumn({
           {stage.name}
           {stage.is_active ? <Badge color="green">{t('active_badge_label')}</Badge> : null}
         </Group>
-        <Menu withinPortal position="bottom-end" shadow="sm">
-          <Menu.Target>
-            <ActionIcon variant="transparent" color="gray">
-              <IconDots size="1.25rem" />
-            </ActionIcon>
-          </Menu.Target>
+        <Group gap="xs">
+          <Tooltip label={matchCount === 0 ? t('print_no_matches_label') : t('print_phase_button')}>
+            <Button
+              variant="light"
+              size="xs"
+              leftSection={<IconPrinter size="1rem" />}
+              disabled={matchCount === 0}
+              onClick={() => setPrintOpen(true)}
+            >
+              {t('print_phase_button')}
+            </Button>
+          </Tooltip>
+          <Menu withinPortal position="bottom-end" shadow="sm">
+            <Menu.Target>
+              <ActionIcon variant="transparent" color="gray">
+                <IconDots size="1.25rem" />
+              </ActionIcon>
+            </Menu.Target>
 
-          <Menu.Dropdown>
-            <Menu.Item
-              leftSection={<IconPencil size="1.5rem" />}
-              onClick={() => {
-                setOpened(true);
-              }}
-            >
-              {t('edit_stage_label')}
-            </Menu.Item>
-            <Menu.Item
-              leftSection={<IconTrash size="1.5rem" />}
-              onClick={async () => {
-                await deleteStage(tournament.id, stage.id);
-                await swrStagesResponse.mutate();
-                await swrAvailableInputsResponse.mutate();
-              }}
-              color="red"
-            >
-              {t('delete_button')}
-            </Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconPencil size="1.5rem" />}
+                onClick={() => {
+                  setOpened(true);
+                }}
+              >
+                {t('edit_stage_label')}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconTrash size="1.5rem" />}
+                onClick={async () => {
+                  await deleteStage(tournament.id, stage.id);
+                  await swrStagesResponse.mutate();
+                  await swrAvailableInputsResponse.mutate();
+                }}
+                color="red"
+              >
+                {t('delete_button')}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
+        </Group>
       </Group>
+      <MatchReportPrint
+        tournament={tournament}
+        stage={stage}
+        swrStagesResponse={swrStagesResponse}
+        open={printOpen}
+        onAfterPrint={closePrint}
+      />
       {rows}
       <CreateStageItemModal
         key={-1}
@@ -458,6 +487,7 @@ function StageColumn({
         stage={stage}
         swrStagesResponse={swrStagesResponse}
         swrAvailableInputsResponse={swrAvailableInputsResponse}
+        rankings={rankings}
       />
     </Stack>
   );

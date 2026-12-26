@@ -127,7 +127,7 @@ function GeneralTournamentForm({
 
   const form = useForm({
     initialValues: {
-      start_time: dayjs(tournament.start_time),
+      start_time: dayjs(tournament.start_time).format('YYYY-MM-DD HH:mm'),
       name: tournament.name,
       club_id: `${tournament.club_id}`,
       dashboard_public: tournament.dashboard_public,
@@ -136,6 +136,7 @@ function GeneralTournamentForm({
       auto_assign_courts: tournament.auto_assign_courts,
       duration_minutes: tournament.duration_minutes,
       margin_minutes: tournament.margin_minutes,
+      set_scoring_enabled: tournament.set_scoring_enabled,
     },
 
     validate: {
@@ -161,9 +162,10 @@ function GeneralTournamentForm({
           values.dashboard_endpoint,
           values.players_can_be_in_multiple_teams,
           values.auto_assign_courts,
-          values.start_time.toISOString(),
+          dayjs(values.start_time).toISOString(),
           values.duration_minutes,
           values.margin_minutes,
+          values.set_scoring_enabled,
         );
 
         await swrTournamentResponse.mutate();
@@ -203,7 +205,7 @@ function GeneralTournamentForm({
               color="indigo"
               leftSection={<IconCalendarTime size="1.1rem" stroke={1.5} />}
               onClick={() => {
-                form.setFieldValue('start_time', dayjs());
+                form.setFieldValue('start_time', dayjs().format('YYYY-MM-DD HH:mm'));
               }}
             >
               {t('set_to_new_button')}
@@ -239,11 +241,15 @@ function GeneralTournamentForm({
           </Grid.Col>
           <Grid.Col span={{ sm: 3 }}>
             <CopyButton
-              value={`${getBaseURL()}/tournaments/${tournament.dashboard_endpoint}/dashboard`}
+              value={
+                tournament.dashboard_public && tournament.dashboard_endpoint
+                  ? `${getBaseURL()}/tournaments/${encodeURIComponent(tournament.dashboard_endpoint)}/dashboard`
+                  : ''
+              }
             >
               {({ copied, copy }) => (
                 <Button
-                  disabled={form.values.dashboard_endpoint === ''}
+                  disabled={!form.values.dashboard_public || form.values.dashboard_endpoint === ''}
                   leftSection={<IconCopy size="1.1rem" stroke={1.5} />}
                   fullWidth
                   color={copied ? 'teal' : 'indigo'}
@@ -286,6 +292,14 @@ function GeneralTournamentForm({
       </Fieldset>
       <Fieldset legend={t('miscellaneous_title')} mt="lg" radius="md">
         <Checkbox
+          label={t('set_scoring_enabled_label')}
+          description={t('set_scoring_enabled_description', {
+            minutes_per_set: Number(form.values.duration_minutes) / 2,
+          })}
+          {...form.getInputProps('set_scoring_enabled', { type: 'checkbox' })}
+        />
+        <Checkbox
+          mt="md"
           label={t('miscellaneous_label')}
           {...form.getInputProps('players_can_be_in_multiple_teams', { type: 'checkbox' })}
         />

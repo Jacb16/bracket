@@ -61,8 +61,11 @@ export function tableStateToPagination(tableState: TableState) {
 }
 
 export function sortTableEntries(r1: any, r2: any, tableState: TableState) {
-  const order = r1[tableState.sortField] > r2[tableState.sortField];
-  return (tableState.reversed ? order : !order) ? 1 : -1;
+  const first = r1[tableState.sortField];
+  const second = r2[tableState.sortField];
+  if (first === second) return 0;
+  const order = first > second ? 1 : -1;
+  return tableState.reversed ? order : -order;
 }
 
 export function getSortIcon(sorted: boolean, reversed: boolean) {

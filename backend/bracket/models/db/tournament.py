@@ -26,7 +26,13 @@ class TournamentInsertable(BaseModelORM):
     logo_path: str | None = None
     players_can_be_in_multiple_teams: bool
     auto_assign_courts: bool
+    set_scoring_enabled: bool = False
     status: TournamentStatus = TournamentStatus.OPEN
+
+    def get_match_duration_minutes(self, custom_duration_minutes: int | None = None) -> int:
+        if custom_duration_minutes is not None:
+            return custom_duration_minutes
+        return self.duration_minutes
 
 
 class Tournament(TournamentInsertable):
@@ -42,6 +48,7 @@ class TournamentUpdateBody(BaseModelORM):
     auto_assign_courts: bool
     duration_minutes: int = Field(..., ge=1)
     margin_minutes: int = Field(..., ge=0)
+    set_scoring_enabled: bool = False
 
 
 class TournamentChangeStatusBody(BaseModelORM):

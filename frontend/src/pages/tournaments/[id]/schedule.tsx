@@ -82,6 +82,19 @@ function ScheduleRow({
                     {formatMatchInput2(t, stageItemsLookup, matchesLookup, match)}
                   </Text>
                 </Group>
+                <Text
+                  size="xs"
+                  c={
+                    match.referee_team_id != null &&
+                    [match.stage_item_input1?.team_id, match.stage_item_input2?.team_id].includes(
+                      match.referee_team_id,
+                    )
+                      ? 'red'
+                      : 'dimmed'
+                  }
+                >
+                  {t('referee_label')}: {match.referee_team?.name ?? t('referee_unassigned')}
+                </Text>
               </Grid.Col>
               <Grid.Col span="content">
                 <Stack gap="xs" align="end">

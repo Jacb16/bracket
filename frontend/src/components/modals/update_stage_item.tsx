@@ -26,7 +26,10 @@ export function UpdateStageItemModal({
   const form = useForm({
     initialValues: {
       name: stageItem.name,
-      ranking_id: rankings.filter((ranking) => ranking.position === 0)[0].id.toString(),
+      ranking_id:
+        rankings.find((ranking) => ranking.id === stageItem.ranking_id)?.id.toString() ??
+        rankings.find((ranking) => ranking.position === 0)?.id.toString() ??
+        '',
     },
     validate: {},
   });

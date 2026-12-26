@@ -101,7 +101,9 @@ async def update_team_stats(
             wins = :wins,
             draws = :draws,
             losses = :losses,
-            points = :points
+            points = :points,
+            balls_for = :balls_for,
+            balls_against = :balls_against
         WHERE stage_item_inputs.tournament_id = :tournament_id
         AND stage_item_inputs.id = :stage_item_input_id
         """
@@ -114,6 +116,8 @@ async def update_team_stats(
             "draws": team_statistics.draws,
             "losses": team_statistics.losses,
             "points": float(team_statistics.points),
+            "balls_for": team_statistics.balls_for,
+            "balls_against": team_statistics.balls_against,
         },
     )
 

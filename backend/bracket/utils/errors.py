@@ -20,6 +20,7 @@ class ForeignKey(EnumAutoStr):
     courts_tournament_id_fkey = auto()
     matches_stage_item_input1_id_fkey = auto()
     matches_stage_item_input2_id_fkey = auto()
+    matches_referee_team_id_fkey = auto()
     players_tournament_id_fkey = auto()
     stage_item_inputs_team_id_fkey = auto()
     stages_tournament_id_fkey = auto()
@@ -44,6 +45,7 @@ foreign_key_violation_error_lookup = {
     ForeignKey.courts_tournament_id_fkey: "This tournament still has courts, delete those first",
     ForeignKey.matches_stage_item_input1_id_fkey: "This team is still part of matches",
     ForeignKey.matches_stage_item_input2_id_fkey: "This team is still part of matches",
+    ForeignKey.matches_referee_team_id_fkey: "This team is still assigned as a referee",
     ForeignKey.players_tournament_id_fkey: "This tournament still has players, delete those first",
     ForeignKey.stage_item_inputs_team_id_fkey: "Invalid team as input to this stage item",
     ForeignKey.stages_tournament_id_fkey: "This tournament still has stages, delete those first",

@@ -3,13 +3,21 @@ import aiofiles.os
 import aiohttp
 import pytest
 
+import bracket.logic.tournaments as tournament_logic
 from bracket.database import database
 from bracket.logic.tournaments import sql_delete_tournament_completely
 from bracket.models.db.tournament import Tournament, TournamentStatus
-from bracket.schema import tournaments
-from bracket.sql.tournaments import sql_delete_tournament, sql_get_tournament_by_endpoint_name
+from bracket.schema import rankings, stage_items, stages, tournaments
+from bracket.sql.rankings import get_all_rankings_in_tournament
+from bracket.sql.tournaments import sql_get_tournament_by_endpoint_name
 from bracket.utils.db import fetch_one_parsed_certain
-from bracket.utils.dummy_records import DUMMY_MOCK_TIME, DUMMY_TOURNAMENT
+from bracket.utils.dummy_records import (
+    DUMMY_MOCK_TIME,
+    DUMMY_RANKING1,
+    DUMMY_STAGE1,
+    DUMMY_STAGE_ITEM1,
+    DUMMY_TOURNAMENT,
+)
 from bracket.utils.http import HTTPMethod
 from bracket.utils.types import assert_some
 from tests.integration_tests.api.shared import (
@@ -19,7 +27,12 @@ from tests.integration_tests.api.shared import (
     send_tournament_request,
 )
 from tests.integration_tests.models import AuthContext
-from tests.integration_tests.sql import inserted_tournament
+from tests.integration_tests.sql import (
+    inserted_ranking,
+    inserted_stage,
+    inserted_stage_item,
+    inserted_tournament,
+)
 
 
 @pytest.mark.asyncio(loop_scope="session")
@@ -87,6 +100,7 @@ async def test_create_tournament(
         "auto_assign_courts": True,
         "duration_minutes": 12,
         "margin_minutes": 3,
+        "set_scoring_enabled": True,
     }
     assert (
         await send_auth_request(HTTPMethod.POST, "tournaments", auth_context, json=body)
@@ -95,6 +109,12 @@ async def test_create_tournament(
 
     # Cleanup
     tournament = assert_some(await sql_get_tournament_by_endpoint_name(dashboard_endpoint))
+    rankings = await get_all_rankings_in_tournament(tournament.id)
+    assert [ranking.position for ranking in rankings] == [0]
+    assert rankings[0].win_points == 1.0
+    assert rankings[0].draw_points == 0.5
+    assert rankings[0].loss_points == 0.0
+    assert rankings[0].add_score_points is False
     await sql_delete_tournament_completely(tournament.id)
 
 
@@ -176,13 +196,38 @@ async def test_archive_and_unarchive_tournament(
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_delete_tournament(
-    startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
+    startup_and_shutdown_uvicorn_server: None,
+    auth_context: AuthContext,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async with inserted_tournament(
-        DUMMY_TOURNAMENT.model_copy(
-            update={"club_id": auth_context.club.id, "dashboard_endpoint": None}
-        )
-    ) as tournament_inserted:
+    async def fail_get_full_tournament_details(*args: object, **kwargs: object) -> None:
+        raise AssertionError("tournament deletion must not load rich tournament details")
+
+    monkeypatch.setattr(
+        tournament_logic,
+        "get_full_tournament_details",
+        fail_get_full_tournament_details,
+        raising=False,
+    )
+
+    async with (
+        inserted_tournament(
+            DUMMY_TOURNAMENT.model_copy(
+                update={"club_id": auth_context.club.id, "dashboard_endpoint": None}
+            )
+        ) as tournament_inserted,
+        inserted_ranking(
+            DUMMY_RANKING1.model_copy(update={"tournament_id": tournament_inserted.id})
+        ) as ranking_inserted,
+        inserted_stage(
+            DUMMY_STAGE1.model_copy(update={"tournament_id": tournament_inserted.id})
+        ) as stage_inserted,
+        inserted_stage_item(
+            DUMMY_STAGE_ITEM1.model_copy(
+                update={"stage_id": stage_inserted.id, "ranking_id": ranking_inserted.id}
+            )
+        ) as stage_item_inserted,
+    ):
         assert (
             await send_tournament_request(
                 HTTPMethod.DELETE,
@@ -192,7 +237,25 @@ async def test_delete_tournament(
             == SUCCESS_RESPONSE
         )
 
-    await sql_delete_tournament(tournament_inserted.id)
+        assert (
+            await database.fetch_all(
+                tournaments.select().where(tournaments.c.id == tournament_inserted.id)
+            )
+            == []
+        )
+        assert (
+            await database.fetch_all(rankings.select().where(rankings.c.id == ranking_inserted.id))
+            == []
+        )
+        assert (
+            await database.fetch_all(stages.select().where(stages.c.id == stage_inserted.id)) == []
+        )
+        assert (
+            await database.fetch_all(
+                stage_items.select().where(stage_items.c.id == stage_item_inserted.id)
+            )
+            == []
+        )
 
 
 @pytest.mark.asyncio(loop_scope="session")

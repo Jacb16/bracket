@@ -25,7 +25,70 @@ def set_statistics_for_stage_item_input(
 ) -> None:
     is_team1 = team_index == 0
     team_score = match.stage_item_input1_score if is_team1 else match.stage_item_input2_score
+
+    if match.uses_set_scoring:
+        raw_set_scores = (
+            (match.stage_item_input1_set1_score, match.stage_item_input2_set1_score),
+            (match.stage_item_input1_set2_score, match.stage_item_input2_set2_score),
+        )
+        if any(score1 is None or score2 is None for score1, score2 in raw_set_scores):
+            return
+        set_scores = [
+            (score1, score2)
+            for score1, score2 in raw_set_scores
+            if score1 is not None and score2 is not None
+        ]
+        stats[stage_item_input_id].balls_for += sum(
+            score1 if is_team1 else score2 for score1, score2 in set_scores
+        )
+        stats[stage_item_input_id].balls_against += sum(
+            score2 if is_team1 else score1 for score1, score2 in set_scores
+        )
+
+        set_points = [
+            (
+                ranking.win_points
+                if (score1 > score2 if is_team1 else score2 > score1)
+                else ranking.draw_points
+                if score1 == score2
+                else ranking.loss_points
+            )
+            for score1, score2 in set_scores
+        ]
+        set_results = [
+            1
+            if (score1 > score2 if is_team1 else score2 > score1)
+            else 0
+            if score1 == score2
+            else -1
+            for score1, score2 in set_scores
+        ]
+        match_result = sum(set_results)
+
+        if match_result > 0:
+            stats[stage_item_input_id].wins += 1
+        elif match_result == 0:
+            stats[stage_item_input_id].draws += 1
+        else:
+            stats[stage_item_input_id].losses += 1
+
+        if stage_item.type is StageType.ROUND_ROBIN:
+            stats[stage_item_input_id].points += sum(set_points)
+            return
+
+        rating_diff = (match.stage_item_input2.elo - match.stage_item_input1.elo) * (
+            1 if is_team1 else -1
+        )
+        expected_score = Decimal(1.0 / (1.0 + math.pow(10.0, rating_diff / D)))
+        stats[stage_item_input_id].points += sum(
+            K * (set_point - expected_score) for set_point in set_points
+        )
+        return
+
     was_draw = match.stage_item_input1_score == match.stage_item_input2_score
+    opponent_score = match.stage_item_input2_score if is_team1 else match.stage_item_input1_score
+    stats[stage_item_input_id].balls_for += team_score
+    stats[stage_item_input_id].balls_against += opponent_score
     has_won = not was_draw and team_score == max(
         match.stage_item_input1_score, match.stage_item_input2_score
     )
@@ -96,7 +159,15 @@ def determine_team_ranking_for_stage_item(
     ranking: Ranking,
 ) -> list[tuple[StageItemInputId, TeamStatistics]]:
     team_ranking = determine_ranking_for_stage_item(stage_item, ranking)
-    return sorted(team_ranking.items(), key=lambda x: x[1].points, reverse=True)
+    return sorted(
+        team_ranking.items(),
+        key=lambda item: (
+            item[1].points,
+            item[1].balls_for - item[1].balls_against,
+            item[1].balls_for,
+        ),
+        reverse=True,
+    )
 
 
 async def recalculate_ranking_for_stage_item(

@@ -39,19 +39,34 @@ async def get_full_tournament_details(
             WHERE s2.tournament_id = :tournament_id
             {stage_item_filter}
             GROUP BY stage_item_inputs.id, t.id
+        ), ranked_inputs AS (
+            SELECT
+                inputs_with_teams.*,
+                ROW_NUMBER() OVER (
+                    PARTITION BY stage_item_id
+                    ORDER BY
+                        points DESC,
+                        (balls_for - balls_against) DESC,
+                        balls_for DESC,
+                        id ASC
+                ) AS ranking_position
+            FROM inputs_with_teams
         ), matches_with_inputs AS (
             SELECT DISTINCT ON (matches.id)
                 matches.*,
                 to_json(sii1) as stage_item_input1,
                 to_json(sii2) as stage_item_input2,
-                to_json(c) as court
+                to_json(c) as court,
+                to_json(referee_team) as referee_team,
+                si.uses_set_scoring
             FROM matches
-            LEFT JOIN inputs_with_teams sii1 on sii1.id = matches.stage_item_input1_id
-            LEFT JOIN inputs_with_teams sii2 on sii2.id = matches.stage_item_input2_id
+            LEFT JOIN ranked_inputs sii1 on sii1.id = matches.stage_item_input1_id
+            LEFT JOIN ranked_inputs sii2 on sii2.id = matches.stage_item_input2_id
             LEFT JOIN rounds r on matches.round_id = r.id
             LEFT JOIN stage_items si on r.stage_item_id = si.id
             LEFT JOIN stages s2 on s2.id = si.stage_id
             LEFT JOIN courts c on matches.court_id = c.id
+            LEFT JOIN teams referee_team on matches.referee_team_id = referee_team.id
             WHERE s2.tournament_id = :tournament_id
         ), rounds_with_matches AS (
             SELECT DISTINCT ON (rounds.id)
@@ -78,9 +93,9 @@ async def get_full_tournament_details(
         ), stage_items_with_inputs AS (
             SELECT DISTINCT ON (stage_items.id)
                 stage_items.id,
-                to_json(array_agg(sii)) AS inputs
+                to_json(array_agg(sii ORDER BY sii.ranking_position)) AS inputs
             FROM stage_items
-            LEFT JOIN inputs_with_teams sii ON stage_items.id = sii.stage_item_id
+            LEFT JOIN ranked_inputs sii ON stage_items.id = sii.stage_item_id
             WHERE sii.tournament_id = :tournament_id
             {stage_item_filter}
             GROUP BY stage_items.id
@@ -112,6 +127,35 @@ async def get_full_tournament_details(
     )
     result = await database.fetch_all(query=query, values=values)
     return [StageWithStageItems.model_validate(dict(x._mapping)) for x in result]
+
+
+async def get_tournament_stage_and_stage_item_ids(
+    tournament_id: TournamentId,
+) -> tuple[list[StageId], list[StageItemId]]:
+    query = """
+        SELECT stages.id AS stage_id, stage_items.id AS stage_item_id
+        FROM stages
+        LEFT JOIN stage_items ON stage_items.stage_id = stages.id
+        WHERE stages.tournament_id = :tournament_id
+        ORDER BY stages.id, stage_items.id
+        """
+    result = await database.fetch_all(query=query, values={"tournament_id": tournament_id})
+
+    stage_ids: list[StageId] = []
+    stage_item_ids: list[StageItemId] = []
+    seen_stage_ids: set[StageId] = set()
+
+    for row in result:
+        stage_id = cast("StageId", row._mapping["stage_id"])
+        if stage_id not in seen_stage_ids:
+            seen_stage_ids.add(stage_id)
+            stage_ids.append(stage_id)
+
+        stage_item_id = row._mapping["stage_item_id"]
+        if stage_item_id is not None:
+            stage_item_ids.append(cast("StageItemId", stage_item_id))
+
+    return stage_ids, stage_item_ids
 
 
 async def sql_delete_stage(tournament_id: TournamentId, stage_id: StageId) -> None:

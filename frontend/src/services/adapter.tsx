@@ -121,7 +121,10 @@ export function getClubs(): SWRResponse<ClubsResponse> {
 export function getTournamentByEndpointName(
   tournament_endpoint_name: string,
 ): SWRResponse<TournamentsResponse> {
-  return useSWR(`tournaments?endpoint_name=${tournament_endpoint_name}`, fetcher);
+  return useSWR(
+    `tournaments?endpoint_name=${encodeURIComponent(tournament_endpoint_name)}`,
+    fetcher,
+  );
 }
 
 export function getTournamentById(tournament_id: number): SWRResponse<TournamentResponse> {
@@ -195,12 +198,13 @@ export function getStages(
 
 export function getStagesLive(
   tournament_id: number | null,
+  refreshInterval: number = 5_000,
 ): SWRResponse<StagesWithStageItemsResponse> {
   return useSWR(
     tournament_id == null ? null : `tournaments/${tournament_id}/stages?no_draft_rounds=true`,
     fetcherWithTimestamp,
     {
-      refreshInterval: 5_000,
+      refreshInterval,
     },
   );
 }
@@ -217,9 +221,12 @@ export function getCourts(tournament_id: number): SWRResponse<CourtsResponse> {
   return useSWR(`tournaments/${tournament_id}/courts`, fetcher);
 }
 
-export function getCourtsLive(tournament_id: number | null): SWRResponse<CourtsResponse> {
+export function getCourtsLive(
+  tournament_id: number | null,
+  refreshInterval: number = 60_000,
+): SWRResponse<CourtsResponse> {
   return useSWR(tournament_id == null ? null : `tournaments/${tournament_id}/courts`, fetcher, {
-    refreshInterval: 60_000,
+    refreshInterval,
   });
 }
 

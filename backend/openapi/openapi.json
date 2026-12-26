@@ -422,6 +422,17 @@
             ],
             "title": "Position In Schedule"
           },
+          "referee_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referee Team Id"
+          },
           "round_id": {
             "title": "Round Id",
             "type": "integer"
@@ -461,6 +472,28 @@
           "stage_item_input1_score": {
             "title": "Stage Item Input1 Score",
             "type": "integer"
+          },
+          "stage_item_input1_set1_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set1 Score"
+          },
+          "stage_item_input1_set2_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set2 Score"
           },
           "stage_item_input1_winner_from_match_id": {
             "anyOf": [
@@ -509,6 +542,28 @@
             "title": "Stage Item Input2 Score",
             "type": "integer"
           },
+          "stage_item_input2_set1_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set1 Score"
+          },
+          "stage_item_input2_set2_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set2 Score"
+          },
           "stage_item_input2_winner_from_match_id": {
             "anyOf": [
               {
@@ -542,8 +597,13 @@
           "custom_margin_minutes",
           "position_in_schedule",
           "round_id",
+          "referee_team_id",
           "stage_item_input1_score",
           "stage_item_input2_score",
+          "stage_item_input1_set1_score",
+          "stage_item_input2_set1_score",
+          "stage_item_input1_set2_score",
+          "stage_item_input2_set2_score",
           "court_id",
           "stage_item_input1_conflict",
           "stage_item_input2_conflict",
@@ -593,6 +653,17 @@
             ],
             "title": "Custom Margin Minutes"
           },
+          "referee_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referee Team Id"
+          },
           "round_id": {
             "title": "Round Id",
             "type": "integer"
@@ -602,17 +673,70 @@
             "title": "Stage Item Input1 Score",
             "type": "integer"
           },
+          "stage_item_input1_set1_score": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set1 Score"
+          },
+          "stage_item_input1_set2_score": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set2 Score"
+          },
           "stage_item_input2_score": {
             "default": 0,
             "title": "Stage Item Input2 Score",
             "type": "integer"
+          },
+          "stage_item_input2_set1_score": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set1 Score"
+          },
+          "stage_item_input2_set2_score": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set2 Score"
           }
         },
         "required": [
           "round_id",
           "stage_item_input1_score",
           "stage_item_input2_score",
+          "stage_item_input1_set1_score",
+          "stage_item_input2_set1_score",
+          "stage_item_input1_set2_score",
+          "stage_item_input2_set2_score",
           "court_id",
+          "referee_team_id",
           "custom_duration_minutes",
           "custom_margin_minutes"
         ],
@@ -631,6 +755,17 @@
               }
             ],
             "title": "Court Id"
+          },
+          "referee_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referee Team Id"
           },
           "round_id": {
             "title": "Round Id",
@@ -684,6 +819,7 @@
         "required": [
           "round_id",
           "court_id",
+          "referee_team_id",
           "stage_item_input1_id",
           "stage_item_input2_id",
           "stage_item_input1_winner_from_match_id",
@@ -775,6 +911,11 @@
             "title": "Duration Minutes",
             "type": "integer"
           },
+          "has_result": {
+            "readOnly": true,
+            "title": "Has Result",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -793,6 +934,27 @@
               }
             ],
             "title": "Position In Schedule"
+          },
+          "referee_team": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Team"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referee_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referee Team Id"
           },
           "round_id": {
             "title": "Round Id",
@@ -833,6 +995,28 @@
           "stage_item_input1_score": {
             "title": "Stage Item Input1 Score",
             "type": "integer"
+          },
+          "stage_item_input1_set1_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set1 Score"
+          },
+          "stage_item_input1_set2_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set2 Score"
           },
           "stage_item_input1_winner_from_match_id": {
             "anyOf": [
@@ -881,6 +1065,28 @@
             "title": "Stage Item Input2 Score",
             "type": "integer"
           },
+          "stage_item_input2_set1_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set1 Score"
+          },
+          "stage_item_input2_set2_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set2 Score"
+          },
           "stage_item_input2_winner_from_match_id": {
             "anyOf": [
               {
@@ -903,6 +1109,11 @@
               }
             ],
             "title": "Start Time"
+          },
+          "uses_set_scoring": {
+            "default": false,
+            "title": "Uses Set Scoring",
+            "type": "boolean"
           }
         },
         "required": [
@@ -914,8 +1125,13 @@
           "custom_margin_minutes",
           "position_in_schedule",
           "round_id",
+          "referee_team_id",
           "stage_item_input1_score",
           "stage_item_input2_score",
+          "stage_item_input1_set1_score",
+          "stage_item_input2_set1_score",
+          "stage_item_input1_set2_score",
+          "stage_item_input2_set2_score",
           "court_id",
           "stage_item_input1_conflict",
           "stage_item_input2_conflict",
@@ -926,7 +1142,10 @@
           "id",
           "stage_item_input1",
           "stage_item_input2",
-          "court"
+          "court",
+          "referee_team",
+          "uses_set_scoring",
+          "has_result"
         ],
         "title": "MatchWithDetails",
         "type": "object"
@@ -985,6 +1204,11 @@
             "title": "Duration Minutes",
             "type": "integer"
           },
+          "has_result": {
+            "readOnly": true,
+            "title": "Has Result",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -1003,6 +1227,27 @@
               }
             ],
             "title": "Position In Schedule"
+          },
+          "referee_team": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Team"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referee_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referee Team Id"
           },
           "round_id": {
             "title": "Round Id",
@@ -1040,6 +1285,28 @@
           "stage_item_input1_score": {
             "title": "Stage Item Input1 Score",
             "type": "integer"
+          },
+          "stage_item_input1_set1_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set1 Score"
+          },
+          "stage_item_input1_set2_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input1 Set2 Score"
           },
           "stage_item_input1_winner_from_match_id": {
             "anyOf": [
@@ -1085,6 +1352,28 @@
             "title": "Stage Item Input2 Score",
             "type": "integer"
           },
+          "stage_item_input2_set1_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set1 Score"
+          },
+          "stage_item_input2_set2_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Item Input2 Set2 Score"
+          },
           "stage_item_input2_winner_from_match_id": {
             "anyOf": [
               {
@@ -1107,6 +1396,11 @@
               }
             ],
             "title": "Start Time"
+          },
+          "uses_set_scoring": {
+            "default": false,
+            "title": "Uses Set Scoring",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1118,8 +1412,13 @@
           "custom_margin_minutes",
           "position_in_schedule",
           "round_id",
+          "referee_team_id",
           "stage_item_input1_score",
           "stage_item_input2_score",
+          "stage_item_input1_set1_score",
+          "stage_item_input2_set1_score",
+          "stage_item_input1_set2_score",
+          "stage_item_input2_set2_score",
           "court_id",
           "stage_item_input1_conflict",
           "stage_item_input2_conflict",
@@ -1130,7 +1429,10 @@
           "id",
           "stage_item_input1",
           "stage_item_input2",
-          "court"
+          "court",
+          "referee_team",
+          "uses_set_scoring",
+          "has_result"
         ],
         "title": "MatchWithDetailsDefinitive",
         "type": "object"
@@ -1693,6 +1995,16 @@
       },
       "StageItemInputEmpty": {
         "properties": {
+          "balls_against": {
+            "default": 0,
+            "title": "Balls Against",
+            "type": "integer"
+          },
+          "balls_for": {
+            "default": 0,
+            "title": "Balls For",
+            "type": "integer"
+          },
           "draws": {
             "default": 0,
             "title": "Draws",
@@ -1711,6 +2023,12 @@
             "default": "0.0",
             "title": "Points",
             "type": "string"
+          },
+          "ranking_position": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Ranking Position",
+            "type": "integer"
           },
           "slot": {
             "title": "Slot",
@@ -1750,10 +2068,13 @@
           }
         },
         "required": [
+          "ranking_position",
           "points",
           "wins",
           "draws",
           "losses",
+          "balls_for",
+          "balls_against",
           "id",
           "slot",
           "tournament_id",
@@ -1767,6 +2088,16 @@
       },
       "StageItemInputFinal": {
         "properties": {
+          "balls_against": {
+            "default": 0,
+            "title": "Balls Against",
+            "type": "integer"
+          },
+          "balls_for": {
+            "default": 0,
+            "title": "Balls For",
+            "type": "integer"
+          },
           "draws": {
             "default": 0,
             "title": "Draws",
@@ -1785,6 +2116,12 @@
             "default": "0.0",
             "title": "Points",
             "type": "string"
+          },
+          "ranking_position": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Ranking Position",
+            "type": "integer"
           },
           "slot": {
             "title": "Slot",
@@ -1841,10 +2178,13 @@
           }
         },
         "required": [
+          "ranking_position",
           "points",
           "wins",
           "draws",
           "losses",
+          "balls_for",
+          "balls_against",
           "id",
           "slot",
           "tournament_id",
@@ -1926,6 +2266,16 @@
       },
       "StageItemInputTentative": {
         "properties": {
+          "balls_against": {
+            "default": 0,
+            "title": "Balls Against",
+            "type": "integer"
+          },
+          "balls_for": {
+            "default": 0,
+            "title": "Balls For",
+            "type": "integer"
+          },
           "draws": {
             "default": 0,
             "title": "Draws",
@@ -1944,6 +2294,12 @@
             "default": "0.0",
             "title": "Points",
             "type": "string"
+          },
+          "ranking_position": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Ranking Position",
+            "type": "integer"
           },
           "slot": {
             "title": "Slot",
@@ -1984,10 +2340,13 @@
           }
         },
         "required": [
+          "ranking_position",
           "points",
           "wins",
           "draws",
           "losses",
+          "balls_for",
+          "balls_against",
           "id",
           "slot",
           "tournament_id",
@@ -2154,6 +2513,11 @@
           "type_name": {
             "title": "Type Name",
             "type": "string"
+          },
+          "uses_set_scoring": {
+            "default": false,
+            "title": "Uses Set Scoring",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2163,6 +2527,7 @@
           "type",
           "team_count",
           "ranking_id",
+          "uses_set_scoring",
           "id",
           "rounds",
           "inputs",
@@ -2581,6 +2946,11 @@
             "title": "Players Can Be In Multiple Teams",
             "type": "boolean"
           },
+          "set_scoring_enabled": {
+            "default": false,
+            "title": "Set Scoring Enabled",
+            "type": "boolean"
+          },
           "start_time": {
             "format": "date-time",
             "title": "Start Time",
@@ -2603,6 +2973,7 @@
           "logo_path",
           "players_can_be_in_multiple_teams",
           "auto_assign_courts",
+          "set_scoring_enabled",
           "status",
           "id"
         ],
@@ -2650,6 +3021,11 @@
             "title": "Players Can Be In Multiple Teams",
             "type": "boolean"
           },
+          "set_scoring_enabled": {
+            "default": false,
+            "title": "Set Scoring Enabled",
+            "type": "boolean"
+          },
           "start_time": {
             "format": "date-time",
             "title": "Start Time",
@@ -2665,6 +3041,7 @@
           "auto_assign_courts",
           "duration_minutes",
           "margin_minutes",
+          "set_scoring_enabled",
           "club_id"
         ],
         "title": "TournamentBody",
@@ -2739,6 +3116,11 @@
             "title": "Players Can Be In Multiple Teams",
             "type": "boolean"
           },
+          "set_scoring_enabled": {
+            "default": false,
+            "title": "Set Scoring Enabled",
+            "type": "boolean"
+          },
           "start_time": {
             "format": "date-time",
             "title": "Start Time",
@@ -2753,7 +3135,8 @@
           "players_can_be_in_multiple_teams",
           "auto_assign_courts",
           "duration_minutes",
-          "margin_minutes"
+          "margin_minutes",
+          "set_scoring_enabled"
         ],
         "title": "TournamentUpdateBody",
         "type": "object"
@@ -4096,6 +4479,62 @@
           }
         ],
         "summary": "Reschedule Match",
+        "tags": [
+          "Matches"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/matches/{match_id}/reset_result": {
+      "post": {
+        "operationId": "reset_match_result_tournaments__tournament_id__matches__match_id__reset_result_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "title": "Match Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Reset Match Result",
         "tags": [
           "Matches"
         ]

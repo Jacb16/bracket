@@ -18,6 +18,7 @@ from bracket.logic.ranking.elimination import (
 from bracket.logic.scheduling.builder import (
     build_matches_for_stage_item,
 )
+from bracket.logic.scheduling.referees import assign_referees_for_tournament
 from bracket.logic.scheduling.upcoming_matches import get_upcoming_matches_for_swiss
 from bracket.logic.subscriptions import check_requirement
 from bracket.models.db.match import MatchCreateBody, MatchFilter, SuggestedMatch
@@ -95,6 +96,7 @@ async def create_stage_item(
 
     stage_item = await sql_create_stage_item_with_empty_inputs(tournament_id, stage_body)
     await build_matches_for_stage_item(stage_item, tournament_id)
+    await assign_referees_for_tournament(tournament_id)
     return SuccessResponse()
 
 
@@ -115,18 +117,26 @@ async def update_stage_item(
             detail="Could not find all stages",
         )
 
+    await check_foreign_keys_belong_to_tournament(stage_item_body, tournament_id)
+
     query = """
         UPDATE stage_items
-        SET name = :name
+        SET name = :name, ranking_id = :ranking_id
         WHERE stage_items.id = :stage_item_id
     """
     await database.execute(
         query=query,
-        values={"stage_item_id": stage_item_id, "name": stage_item_body.name},
+        values={
+            "stage_item_id": stage_item_id,
+            "name": stage_item_body.name,
+            "ranking_id": stage_item_body.ranking_id,
+        },
     )
+    stage_item = await get_stage_item(tournament_id, stage_item_id)
     await recalculate_ranking_for_stage_item(tournament_id, stage_item)
     if stage_item.type == StageType.SINGLE_ELIMINATION:
         await update_inputs_in_complete_elimination_stage_item(stage_item)
+    await assign_referees_for_tournament(tournament_id)
     return SuccessResponse()
 
 
@@ -208,13 +218,14 @@ async def start_next_round(
                 court_id=None,
                 stage_item_input1_winner_from_match_id=None,
                 stage_item_input2_winner_from_match_id=None,
-                duration_minutes=tournament.duration_minutes,
+                duration_minutes=tournament.get_match_duration_minutes(),
                 margin_minutes=tournament.margin_minutes,
                 custom_duration_minutes=None,
                 custom_margin_minutes=None,
             ),
         )
 
+    await assign_referees_for_tournament(tournament_id)
     draft_round = await get_round_by_id(tournament_id, round_id)
     try:
         stages = await get_full_tournament_details(tournament_id)

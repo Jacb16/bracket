@@ -46,11 +46,12 @@ function GeneralTournamentForm({
   const { t } = useTranslation();
   const form = useForm({
     initialValues: {
-      start_time: dayjs(),
+      start_time: dayjs().format('YYYY-MM-DD HH:mm'),
       name: '',
       club_id: null,
       dashboard_public: true,
       dashboard_endpoint: '',
+      set_scoring_enabled: false,
       players_can_be_in_multiple_teams: false,
       auto_assign_courts: true,
       duration_minutes: 10,
@@ -76,9 +77,10 @@ function GeneralTournamentForm({
           values.name,
           values.dashboard_public,
           values.dashboard_endpoint,
+          values.set_scoring_enabled,
           values.players_can_be_in_multiple_teams,
           values.auto_assign_courts,
-          values.start_time,
+          dayjs(values.start_time).toISOString(),
           values.duration_minutes,
           values.margin_minutes,
         );
@@ -124,7 +126,7 @@ function GeneralTournamentForm({
             color="indigo"
             leftSection={<IconCalendarTime size="1.1rem" stroke={1.5} />}
             onClick={() => {
-              form.setFieldValue('start_time', dayjs());
+              form.setFieldValue('start_time', dayjs().format('YYYY-MM-DD HH:mm'));
             }}
           >
             {t('now_button')}
@@ -158,6 +160,14 @@ function GeneralTournamentForm({
         mt="md"
         label={t('miscellaneous_label')}
         {...form.getInputProps('players_can_be_in_multiple_teams', { type: 'checkbox' })}
+      />
+      <Checkbox
+        mt="md"
+        label={t('set_scoring_enabled_label')}
+        description={t('set_scoring_enabled_description', {
+          minutes_per_set: Number(form.values.duration_minutes) / 2,
+        })}
+        {...form.getInputProps('set_scoring_enabled', { type: 'checkbox' })}
       />
       <Checkbox
         mt="md"

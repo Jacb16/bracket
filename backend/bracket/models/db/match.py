@@ -1,12 +1,13 @@
 from decimal import Decimal
 
 from heliclockter import datetime_utc, timedelta
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, computed_field
 
 from bracket.models.db.court import Court
 from bracket.models.db.shared import BaseModelORM
 from bracket.models.db.stage_item_inputs import StageItemInput
-from bracket.utils.id_types import CourtId, MatchId, RoundId, StageItemInputId
+from bracket.models.db.team import Team
+from bracket.utils.id_types import CourtId, MatchId, RoundId, StageItemInputId, TeamId
 from bracket.utils.types import assert_some
 
 
@@ -19,8 +20,13 @@ class MatchBaseInsertable(BaseModelORM):
     custom_margin_minutes: int | None = None
     position_in_schedule: int | None = None
     round_id: RoundId
+    referee_team_id: TeamId | None = None
     stage_item_input1_score: int
     stage_item_input2_score: int
+    stage_item_input1_set1_score: int | None = None
+    stage_item_input2_set1_score: int | None = None
+    stage_item_input1_set2_score: int | None = None
+    stage_item_input2_set2_score: int | None = None
     court_id: CourtId | None = None
     stage_item_input1_conflict: bool
     stage_item_input2_conflict: bool
@@ -58,6 +64,24 @@ class MatchWithDetails(Match):
     """
 
     court: Court | None = None
+    referee_team: Team | None = None
+    uses_set_scoring: bool = False
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def has_result(self) -> bool:
+        if self.uses_set_scoring:
+            return all(
+                score is not None
+                for score in (
+                    self.stage_item_input1_set1_score,
+                    self.stage_item_input2_set1_score,
+                    self.stage_item_input1_set2_score,
+                    self.stage_item_input2_set2_score,
+                )
+            )
+
+        return self.start_time is not None and datetime_utc.now() >= self.end_time
 
 
 def get_match_hash(
@@ -66,10 +90,9 @@ def get_match_hash(
     return f"{stage_item_input1_id}-{stage_item_input2_id}"
 
 
-class MatchWithDetailsDefinitive(Match):
+class MatchWithDetailsDefinitive(MatchWithDetails):
     stage_item_input1: StageItemInput  # pyrefly: ignore [bad-override]
     stage_item_input2: StageItemInput  # pyrefly: ignore [bad-override]
-    court: Court | None = None
 
     @property
     def stage_item_inputs(self) -> list[StageItemInput]:
@@ -90,7 +113,12 @@ class MatchBody(BaseModelORM):
     round_id: RoundId
     stage_item_input1_score: int = 0
     stage_item_input2_score: int = 0
+    stage_item_input1_set1_score: int | None = Field(default=None, ge=0)
+    stage_item_input2_set1_score: int | None = Field(default=None, ge=0)
+    stage_item_input1_set2_score: int | None = Field(default=None, ge=0)
+    stage_item_input2_set2_score: int | None = Field(default=None, ge=0)
     court_id: CourtId | None = None
+    referee_team_id: TeamId | None = None
     custom_duration_minutes: int | None = None
     custom_margin_minutes: int | None = None
 
@@ -98,6 +126,7 @@ class MatchBody(BaseModelORM):
 class MatchCreateBodyFrontend(BaseModelORM):
     round_id: RoundId
     court_id: CourtId | None = None
+    referee_team_id: TeamId | None = None
     stage_item_input1_id: StageItemInputId | None = None
     stage_item_input2_id: StageItemInputId | None = None
     stage_item_input1_winner_from_match_id: MatchId | None = None

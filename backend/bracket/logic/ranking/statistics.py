@@ -10,3 +10,5 @@ class TeamStatistics(BaseModel):
     draws: int = 0
     losses: int = 0
     points: Decimal = Decimal("0.00")
+    balls_for: int = 0
+    balls_against: int = 0

@@ -180,7 +180,7 @@ export default function SwissTournamentPage() {
                 { label: t('match_filter_option_current'), value: 'present-only' },
               ]}
             />
-            {tournamentDataFull?.dashboard_endpoint && (
+            {tournamentDataFull?.dashboard_public && tournamentDataFull.dashboard_endpoint && (
               <Button
                 className={classes.fullWithMobile}
                 color="blue"
@@ -189,7 +189,7 @@ export default function SwissTournamentPage() {
                 leftSection={<IconExternalLink size={24} />}
                 onClick={() => {
                   window.open(
-                    `/tournaments/${tournamentDataFull.dashboard_endpoint}/dashboard`,
+                    `/tournaments/${encodeURIComponent(tournamentDataFull.dashboard_endpoint ?? '')}/dashboard`,
                     '_blank',
                   );
                 }}

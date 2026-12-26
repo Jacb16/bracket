@@ -1,4 +1,3 @@
-import { Dayjs } from 'dayjs';
 import { createAxios, handleRequestError } from './adapter';
 
 export async function createTournament(
@@ -6,9 +5,10 @@ export async function createTournament(
   name: string,
   dashboard_public: boolean,
   dashboard_endpoint: string,
+  set_scoring_enabled: boolean,
   players_can_be_in_multiple_teams: boolean,
   auto_assign_courts: boolean,
-  start_time: Dayjs,
+  start_time: string,
   duration_minutes: number,
   margin_minutes: number,
 ) {
@@ -18,6 +18,7 @@ export async function createTournament(
       club_id,
       dashboard_public,
       dashboard_endpoint,
+      set_scoring_enabled,
       players_can_be_in_multiple_teams,
       auto_assign_courts,
       start_time,
@@ -49,6 +50,7 @@ export async function updateTournament(
   start_time: string,
   duration_minutes: number,
   margin_minutes: number,
+  set_scoring_enabled: boolean,
 ) {
   return createAxios()
     .put(`tournaments/${tournament_id}`, {
@@ -60,6 +62,7 @@ export async function updateTournament(
       start_time,
       duration_minutes,
       margin_minutes,
+      set_scoring_enabled,
     })
     .catch((response: any) => handleRequestError(response));
 }

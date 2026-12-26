@@ -3,6 +3,7 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.logic.scheduling.referees import assign_referees_for_tournament
 from bracket.models.db.stage_item_inputs import (
     StageItemInput,
     StageItemInputUpdateBody,
@@ -112,4 +113,5 @@ async def update_stage_item_input(
                 else None,
             },
         )
+    await assign_referees_for_tournament(tournament_id)
     return SuccessResponse()

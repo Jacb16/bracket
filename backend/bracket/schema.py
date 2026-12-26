@@ -29,6 +29,7 @@ tournaments = Table(
     Column("auto_assign_courts", Boolean, nullable=False, server_default="f"),
     Column("duration_minutes", Integer, nullable=False, server_default="15"),
     Column("margin_minutes", Integer, nullable=False, server_default="5"),
+    Column("set_scoring_enabled", Boolean, nullable=False, server_default="false"),
     Column(
         "status",
         Enum(
@@ -61,6 +62,7 @@ stage_items = Table(
     Column("stage_id", BigInteger, ForeignKey("stages.id"), index=True, nullable=False),
     Column("team_count", Integer, nullable=False),
     Column("ranking_id", BigInteger, ForeignKey("rankings.id"), nullable=False),
+    Column("uses_set_scoring", Boolean, nullable=False, server_default="false"),
     Column(
         "type",
         Enum(
@@ -93,6 +95,8 @@ stage_item_inputs = Table(
     Column("wins", Integer, nullable=False, server_default="0"),
     Column("draws", Integer, nullable=False, server_default="0"),
     Column("losses", Integer, nullable=False, server_default="0"),
+    Column("balls_for", Integer, nullable=False, server_default="0"),
+    Column("balls_against", Integer, nullable=False, server_default="0"),
     UniqueConstraint("stage_item_id", "team_id"),
     UniqueConstraint("stage_item_id", "winner_from_stage_item_id", "winner_position"),
 )
@@ -136,8 +140,13 @@ matches = Table(
         nullable=True,
     ),
     Column("court_id", BigInteger, ForeignKey("courts.id"), nullable=True),
+    Column("referee_team_id", BigInteger, ForeignKey("teams.id"), nullable=True),
     Column("stage_item_input1_score", Integer, nullable=False),
     Column("stage_item_input2_score", Integer, nullable=False),
+    Column("stage_item_input1_set1_score", Integer, nullable=True),
+    Column("stage_item_input2_set1_score", Integer, nullable=True),
+    Column("stage_item_input1_set2_score", Integer, nullable=True),
+    Column("stage_item_input2_set2_score", Integer, nullable=True),
     Column("position_in_schedule", Integer, nullable=True),
 )
 

@@ -13,7 +13,9 @@ export default function TournamentLayout({ children, tournament_id }: any) {
   const tournamentResponse = getTournamentById(tournament_id);
   checkForAuthError(tournamentResponse);
 
-  const tournamentLinks = <TournamentLinks tournament_id={tournament_id} />;
+  const tournamentLinks = (
+    <TournamentLinks tournament_id={tournament_id} tournament={tournamentResponse.data?.data} />
+  );
   const breadcrumbs = responseIsValid(tournamentResponse) ? (
     <Group gap="xs" miw="25rem">
       <Title order={2} maw="20rem">

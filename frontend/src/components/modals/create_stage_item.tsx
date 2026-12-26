@@ -17,7 +17,9 @@ import { useTranslation } from 'react-i18next';
 import { SWRResponse } from 'swr';
 
 import { Translator } from '@components/utils/types';
+import { RankingSelect } from '@components/select/ranking_select';
 import {
+  Ranking,
   StageItemInputOptionsResponse,
   StageWithStageItems,
   StagesWithStageItemsResponse,
@@ -173,23 +175,31 @@ interface FormValues {
   type: 'ROUND_ROBIN' | 'SWISS' | 'SINGLE_ELIMINATION';
   team_count_round_robin: number;
   team_count_elimination: number;
+  ranking_id: string;
 }
 export function CreateStageItemModal({
   tournament,
   stage,
   swrStagesResponse,
   swrAvailableInputsResponse,
+  rankings,
 }: {
   tournament: Tournament;
   stage: StageWithStageItems;
   swrStagesResponse: SWRResponse<StagesWithStageItemsResponse>;
   swrAvailableInputsResponse: SWRResponse<StageItemInputOptionsResponse>;
+  rankings: Ranking[];
 }) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState(false);
 
   const form = useForm<FormValues>({
-    initialValues: { type: 'ROUND_ROBIN', team_count_round_robin: 4, team_count_elimination: 2 },
+    initialValues: {
+      type: 'ROUND_ROBIN',
+      team_count_round_robin: 4,
+      team_count_elimination: 2,
+      ranking_id: rankings.find((ranking) => ranking.position === 0)?.id.toString() ?? '',
+    },
     validate: {
       team_count_round_robin: (value) => (value >= 2 ? null : t('at_least_two_team_validation')),
       team_count_elimination: (value) => (value >= 2 ? null : t('at_least_two_team_validation')),
@@ -214,7 +224,13 @@ export function CreateStageItemModal({
       >
         <form
           onSubmit={form.onSubmit(async (values) => {
-            await createStageItem(tournament.id, stage.id, values.type, getTeamCount(values));
+            await createStageItem(
+              tournament.id,
+              stage.id,
+              values.type,
+              getTeamCount(values),
+              values.ranking_id ? parseInt(values.ranking_id, 10) : null,
+            );
             await swrStagesResponse.mutate();
             await swrAvailableInputsResponse.mutate();
             setOpened(false);
@@ -229,6 +245,7 @@ export function CreateStageItemModal({
           />
           <Divider mt="1rem" />
           <TeamCountInput form={form} />
+          <RankingSelect form={form} rankings={rankings} />
 
           <Button fullWidth mt="1.5rem" color="green" type="submit">
             {t('create_stage_item_button')}

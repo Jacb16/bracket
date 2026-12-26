@@ -5,9 +5,15 @@ export async function createStageItem(
   stage_id: number,
   type: string,
   team_count: number,
+  ranking_id: number | null,
 ) {
   return createAxios()
-    .post(`tournaments/${tournament_id}/stage_items`, { stage_id, type, team_count })
+    .post(`tournaments/${tournament_id}/stage_items`, {
+      stage_id,
+      type,
+      team_count,
+      ranking_id,
+    })
     .catch((response: any) => handleRequestError(response));
 }
 

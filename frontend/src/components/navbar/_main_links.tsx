@@ -19,6 +19,7 @@ import { useLocation } from 'react-router';
 
 import PreloadLink from '@components/utils/link';
 import { capitalize } from '@components/utils/util';
+import { Tournament } from '@openapi';
 import { getBaseApiUrl } from '@services/adapter';
 import classes from './_main_links.module.css';
 
@@ -27,6 +28,7 @@ interface MainLinkProps {
   label: string;
   link: string;
   links?: MainLinkProps[] | null;
+  openInNewTab?: boolean;
 }
 
 function MainLinkMobile({ item, pathName }: { item: MainLinkProps; pathName: String }) {
@@ -36,6 +38,8 @@ function MainLinkMobile({ item, pathName }: { item: MainLinkProps; pathName: Str
         hiddenFrom="sm"
         component={PreloadLink}
         href={item.link}
+        target={item.openInNewTab ? '_blank' : undefined}
+        rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
         className={classes.mobileLink}
         style={{ width: '100%' }}
         data-active={pathName === item.link || undefined}
@@ -58,6 +62,8 @@ function MainLink({ item, pathName }: { item: MainLinkProps; pathName: String })
           visibleFrom="sm"
           component={PreloadLink}
           href={item.link}
+          target={item.openInNewTab ? '_blank' : undefined}
+          rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
           className={classes.link}
           data-active={pathName.startsWith(item.link) || undefined}
         >
@@ -106,11 +112,17 @@ export function getBaseLinks() {
     .map((link) => <MainLinkMobile key={link.label} item={link} pathName={pathName} />);
 }
 
-export function TournamentLinks({ tournament_id }: any) {
+export function TournamentLinks({
+  tournament_id,
+  tournament,
+}: {
+  tournament_id: number;
+  tournament: Tournament | undefined;
+}) {
   const location = useLocation();
   const { t } = useTranslation();
   const tm_prefix = `/tournaments/${tournament_id}`;
-  const pathName = location.pathname.replace('[id]', tournament_id).replace(/\/+$/, '');
+  const pathName = location.pathname.replace('[id]', String(tournament_id)).replace(/\/+$/, '');
 
   const data = [
     {
@@ -138,6 +150,16 @@ export function TournamentLinks({ tournament_id }: any) {
       label: capitalize(t('results_title')),
       link: `${tm_prefix}/results`,
     },
+    ...(tournament?.dashboard_public && tournament.dashboard_endpoint
+      ? [
+          {
+            icon: IconBrowser,
+            label: t('live_dashboard_nav'),
+            link: `/tournaments/${encodeURIComponent(tournament.dashboard_endpoint)}/dashboard/live`,
+            openInNewTab: true,
+          },
+        ]
+      : []),
     {
       icon: IconScoreboard,
       label: capitalize(t('rankings_title')),

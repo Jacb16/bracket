@@ -10,6 +10,7 @@ import {
 } from '@mantine/core';
 import QRCode from 'react-qr-code';
 import { useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
 
 import PreloadLink from '@components/utils/link';
 import { getBaseURL } from '@components/utils/util';
@@ -38,7 +39,7 @@ export function TournamentQRCode({ tournamentDataFull }: { tournamentDataFull: T
           style={{ margin: '24px' }}
           // @ts-ignore
           size="auto"
-          value={`${getBaseURL()}/tournaments/${tournamentDataFull.dashboard_endpoint}/dashboard`}
+          value={`${getBaseURL()}/tournaments/${encodeURIComponent(tournamentDataFull.dashboard_endpoint ?? '')}/dashboard`}
         />
       </Center>
     </div>
@@ -76,12 +77,15 @@ export function TournamentTitle({ tournamentDataFull }: { tournamentDataFull: To
 
 export function DoubleHeader({ tournamentData }: { tournamentData: Tournament }) {
   const navigate = useLocation();
+  const { t } = useTranslation();
   const endpoint = tournamentData.dashboard_endpoint || '';
-  const pathName = navigate.pathname.replace('[id]', endpoint).replace(/\/+$/, '');
+  const encodedEndpoint = encodeURIComponent(endpoint);
+  const pathName = navigate.pathname.replace('[id]', encodedEndpoint).replace(/\/+$/, '');
 
   const mainLinks = [
-    { link: `/tournaments/${endpoint}/dashboard`, label: 'Matches' },
-    { link: `/tournaments/${endpoint}/dashboard/standings`, label: 'Standings' },
+    { link: `/tournaments/${encodedEndpoint}/dashboard`, label: 'Matches' },
+    { link: `/tournaments/${encodedEndpoint}/dashboard/live`, label: t('live_dashboard_nav') },
+    { link: `/tournaments/${encodedEndpoint}/dashboard/standings`, label: 'Standings' },
   ];
 
   const mainItems = mainLinks.map((item) => (
@@ -98,7 +102,7 @@ export function DoubleHeader({ tournamentData }: { tournamentData: Tournament })
   return (
     <header className={classes.header}>
       <Container className={classes.inner}>
-        <UnstyledButton component={PreloadLink} href={`/tournaments/${endpoint}/dashboard`}>
+        <UnstyledButton component={PreloadLink} href={`/tournaments/${encodedEndpoint}/dashboard`}>
           <Title size="lg" lineClamp={1}>
             {tournamentData.name}
           </Title>

@@ -63,9 +63,7 @@ async def match_dependency(tournament_id: TournamentId, match_id: MatchId) -> Ma
     match = await fetch_one_parsed(
         database,
         Match,
-        matches.select().where(
-            matches.c.id == match_id and matches.c.tournament_id == tournament_id
-        ),
+        matches.select().where(matches.c.id == match_id),
     )
 
     if match is None:
@@ -73,6 +71,14 @@ async def match_dependency(tournament_id: TournamentId, match_id: MatchId) -> Ma
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Could not find match with id {match_id}",
         )
+
+    try:
+        await get_round_by_id(tournament_id, match.round_id)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Could not find match with id {match_id}",
+        ) from error
 
     return match
 

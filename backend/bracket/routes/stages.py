@@ -9,6 +9,7 @@ from bracket.logic.scheduling.handle_stage_activation import (
     update_matches_in_activated_stage,
     update_matches_in_deactivated_stage,
 )
+from bracket.logic.scheduling.referees import assign_referees_for_tournament
 from bracket.logic.subscriptions import check_requirement
 from bracket.models.db.stage import Stage, StageActivateBody, StageUpdateBody
 from bracket.models.db.tournament import Tournament
@@ -139,6 +140,7 @@ async def activate_next_stage(
             await update_matches_in_deactivated_stage(tournament_id, deactivated_stage)
 
     await sql_activate_next_stage(new_active_stage_id, tournament_id)
+    await assign_referees_for_tournament(tournament_id)
     return SuccessResponse()
 
 

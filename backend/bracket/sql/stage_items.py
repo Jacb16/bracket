@@ -2,21 +2,42 @@ from fastapi import HTTPException
 from starlette import status
 
 from bracket.database import database
-from bracket.models.db.stage_item import StageItem, StageItemCreateBody, StageItemWithInputsCreate
+from bracket.models.db.stage_item import (
+    StageItem,
+    StageItemCreateBody,
+    StageItemWithInputsCreate,
+    StageType,
+)
 from bracket.models.db.stage_item_inputs import StageItemInputCreateBodyEmpty
 from bracket.models.db.util import StageItemWithRounds
 from bracket.sql.rankings import get_default_rankings_in_tournament
 from bracket.sql.stage_item_inputs import sql_create_stage_item_input
 from bracket.sql.stages import get_full_tournament_details
+from bracket.sql.tournaments import sql_get_tournament
 from bracket.utils.id_types import StageItemId, TournamentId
 
 
 async def sql_create_stage_item(
     tournament_id: TournamentId, stage_item: StageItemCreateBody
 ) -> StageItem:
+    tournament = await sql_get_tournament(tournament_id)
+    uses_set_scoring = tournament.set_scoring_enabled and stage_item.type in {
+        StageType.ROUND_ROBIN,
+        StageType.SWISS,
+    }
+    ranking_id = (
+        stage_item.ranking_id
+        if stage_item.ranking_id is not None
+        else (await get_default_rankings_in_tournament(tournament_id)).id
+    )
+
     query = """
-            INSERT INTO stage_items (type, stage_id, name, team_count, ranking_id)
-            VALUES (:stage_item_type, :stage_id, :name, :team_count, :ranking_id)
+            INSERT INTO stage_items (
+                type, stage_id, name, team_count, ranking_id, uses_set_scoring
+            )
+            VALUES (
+                :stage_item_type, :stage_id, :name, :team_count, :ranking_id, :uses_set_scoring
+            )
             RETURNING *
             """
     result = await database.fetch_one(
@@ -26,9 +47,8 @@ async def sql_create_stage_item(
             "stage_id": stage_item.stage_id,
             "name": stage_item.get_name_or_default_name(),
             "team_count": stage_item.team_count,
-            "ranking_id": stage_item.ranking_id
-            if stage_item.ranking_id
-            else (await get_default_rankings_in_tournament(tournament_id)).id,
+            "ranking_id": ranking_id,
+            "uses_set_scoring": uses_set_scoring,
         },
     )
     if result is None:

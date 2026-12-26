@@ -10,6 +10,22 @@ import { WinDistributionTitle } from './players';
 import { ThNotSortable, ThSortable, getTableState, sortTableEntries } from './table';
 import TableLayoutLarge from './table_large';
 
+function sortStandingsEntries(
+  first: StageItemInputFinal,
+  second: StageItemInputFinal,
+  tableState: ReturnType<typeof getTableState>,
+) {
+  if (tableState.sortField !== 'points') {
+    return sortTableEntries(first, second, tableState);
+  }
+
+  const direction = tableState.reversed ? 1 : -1;
+  const pointsDifference = parseFloat(first.points) - parseFloat(second.points);
+  if (pointsDifference !== 0) return pointsDifference * direction;
+
+  return first.ranking_position - second.ranking_position;
+}
+
 export function StandingsTableForStageItem({
   teams_with_inputs,
   stageItem,
@@ -29,10 +45,9 @@ export function StandingsTableForStageItem({
   const minPoints = Math.min(...teams_with_inputs.map((input) => parseFloat(input.points)));
   const maxPoints = Math.max(...teams_with_inputs.map((input) => parseFloat(input.points)));
 
-  const rows = teams_with_inputs
-    .sort((p1: StageItemInputFinal, p2: StageItemInputFinal) => (p1.points > p2.points ? 1 : -1))
+  const rows = [...teams_with_inputs]
     .sort((p1: StageItemInputFinal, p2: StageItemInputFinal) =>
-      sortTableEntries(p1, p2, tableState),
+      sortStandingsEntries(p1, p2, tableState),
     )
     .slice(0, maxTeamsToDisplay)
     .map((team_with_input, index) => (
@@ -46,6 +61,11 @@ export function StandingsTableForStageItem({
         <Table.Td visibleFrom="sm" style={{ minWidth: '8rem' }}>
           <Text truncate="end" lineClamp={1} inherit>
             {team_with_input.points}
+          </Text>
+        </Table.Td>
+        <Table.Td visibleFrom="sm" style={{ minWidth: '5rem' }}>
+          <Text lineClamp={1} inherit>
+            {team_with_input.balls_for} : {team_with_input.balls_against}
           </Text>
         </Table.Td>
         {stageItem.type === 'SWISS' ? (
@@ -86,6 +106,7 @@ export function StandingsTableForStageItem({
               <ThSortable visibleFrom="sm" state={tableState} field="points">
                 {t('elo_score')}
               </ThSortable>
+              <ThNotSortable visibleFrom="sm">{t('balls_table_header')}</ThNotSortable>
               <ThSortable state={tableState} field="elo_score">
                 {t('elo_score')}
               </ThSortable>
@@ -95,6 +116,7 @@ export function StandingsTableForStageItem({
               <ThSortable visibleFrom="sm" state={tableState} field="points">
                 {t('points_table_header')}
               </ThSortable>
+              <ThNotSortable visibleFrom="sm">{t('balls_table_header')}</ThNotSortable>
               <ThNotSortable>
                 <WinDistributionTitle />
               </ThNotSortable>
